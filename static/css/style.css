@@ -1,0 +1,213 @@
+/* ── Reset & base ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', sans-serif;
+  background: #f0ede6;
+  color: #1a1a1a;
+  min-height: 100vh;
+}
+
+/* ── Header ── */
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1.5rem;
+  background: #f0ede6;
+  border-bottom: 1px solid #d8d4cc;
+}
+.header-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #1a1a1a;
+  letter-spacing: 0.02em;
+}
+.header-badges { display: flex; gap: 0.5rem; }
+.badge {
+  padding: 0.2rem 0.75rem;
+  border-radius: 4px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  border: 1.5px solid;
+}
+.badge-green { border-color: #22a45d; color: #22a45d; background: transparent; }
+.badge-red   { border-color: #e05252; color: #e05252; background: transparent; }
+
+/* ── Layout ── */
+.main-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  padding: 0.75rem;
+}
+
+/* ── Card base ── */
+.card {
+  background: #faf8f4;
+  border-radius: 10px;
+  border: 1px solid #ddd9d0;
+  padding: 1.1rem 1.2rem;
+}
+
+/* ── Skeleton card ── */
+.skeleton-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 400px;
+}
+.card-label {
+  font-size: 0.78rem;
+  color: #888;
+  text-align: center;
+  letter-spacing: 0.04em;
+}
+#skeleton-canvas {
+  flex: 1;
+  width: 100%;
+  min-height: 320px;
+  display: block;
+  border-radius: 6px;
+  background: #f5f3ee;
+}
+.playback-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-top: 0.3rem;
+}
+.pb-btn {
+  background: none;
+  border: 1px solid #bbb;
+  border-radius: 4px;
+  padding: 0.2rem 0.5rem;
+  cursor: pointer;
+  color: #444;
+  font-size: 0.85rem;
+  transition: background 0.15s;
+}
+.pb-btn:hover { background: #e8e4dc; }
+.pb-slider { flex: 1; accent-color: #2c7be5; }
+.pb-label { font-size: 0.75rem; color: #888; white-space: nowrap; }
+
+/* ── Metrics grid (right side) ── */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 0.75rem;
+}
+.metric-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.6rem;
+  min-height: 110px;
+}
+.metric-label {
+  font-size: 0.82rem;
+  color: #555;
+  font-weight: 500;
+}
+.metric-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.metric-value {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+  color: #2c7be5; /* default blue */
+  transition: color 0.3s;
+}
+.metric-value.warn  { color: #e05252; }
+.metric-value.ok    { color: #22a45d; }
+.metric-value.caution { color: #f5a623; }
+
+.metric-norm {
+  font-size: 0.78rem;
+  color: #999;
+  padding-bottom: 0.2rem;
+}
+.metric-warn {
+  font-size: 0.78rem;
+  color: #e05252;
+  padding-bottom: 0.2rem;
+  font-weight: 500;
+}
+
+/* ── LLM panel ── */
+.llm-card {
+  margin: 0 0.75rem 0.75rem;
+  padding: 1rem 1.2rem;
+}
+.llm-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: #333;
+  margin-bottom: 0.75rem;
+}
+.llm-btn {
+  background: none;
+  border: 1.5px solid #7c5cfc;
+  color: #7c5cfc;
+  padding: 0.3rem 0.9rem;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+.llm-btn:hover { background: #7c5cfc; color: #fff; }
+.llm-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.llm-body {
+  border-left: 3px solid #c0b4f5;
+  padding-left: 1rem;
+  min-height: 80px;
+}
+.llm-placeholder {
+  color: #aaa;
+  font-size: 0.85rem;
+  font-style: italic;
+  line-height: 1.7;
+}
+.llm-timestamp {
+  font-size: 0.8rem;
+  color: #888;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+.llm-text {
+  font-size: 0.88rem;
+  line-height: 1.75;
+  color: #333;
+  white-space: pre-wrap;
+}
+.llm-loading {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #888;
+  font-size: 0.85rem;
+}
+.spinner {
+  width: 14px; height: 14px;
+  border: 2px solid #ddd;
+  border-top-color: #7c5cfc;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  .main-grid { grid-template-columns: 1fr; }
+  .metrics-grid { grid-template-columns: 1fr 1fr; }
+}

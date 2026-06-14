@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:,">
+<title>Digital Twin — Rollator Rehab</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg:      #0d1117; --surface: #161b22; --border: #30363d;
+    --text:    #e6edf3; --muted:   #8b949e; --green:  #3fb950;
+    --amber:   #d29922; --red:     #f85149; --blue:   #58a6ff;
+    --purple:  #bc8cff; --coin:    #ffd700;
+  }
+  html, body { width:100%; height:100%; overflow:hidden; background:var(--bg); color:var(--text);
+    font-family:'JetBrains Mono','Fira Code',ui-monospace,monospace; }
+
+  #app { display:grid; grid-template-rows:44px 1fr; grid-template-columns:1fr 280px; height:100vh; }
+  #topbar { grid-column:1/-1; display:flex; align-items:center; gap:16px; padding:0 16px;
+    background:var(--surface); border-bottom:1px solid var(--border); }
+  #canvas-wrap { position:relative; overflow:hidden; }
+  #three-canvas { display:block; width:100%; height:100%; }
+  #sidebar { background:var(--surface); border-left:1px solid var(--border);
+    overflow-y:auto; padding:12px; display:flex; flex-direction:column; gap:10px; }
+
+  /* Topbar */
+  .logo { font-size:13px; font-weight:700; letter-spacing:0.04em; }
+  .logo span { color:var(--purple); }
+  .status-dot { width:8px; height:8px; border-radius:50%; background:var(--red); transition:background .3s; }
+  .status-dot.ok { background:var(--green); }
+  .status-label { font-size:11px; color:var(--muted); }
+  .nav-link { font-size:11px; color:var(--blue); text-decoration:none; margin-left:auto; }
+  .nav-link:hover { text-decoration:underline; }
+  .sep { width:1px; height:20px; background:var(--border); }
+
+  /* Cards */
+  .card { background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px 12px; }
+  .card-label { font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; margin-bottom:4px; }
+  .card-value { font-size:22px; font-weight:700; line-height:1; }
+  .card-sub   { font-size:10px; color:var(--muted); margin-top:4px; }
+  .val-green { color:var(--green); } .val-amber { color:var(--amber); } .val-red { color:var(--red); }
+
+  /* Progress bars */
+  .prog-bar  { height:6px; border-radius:3px; background:var(--border); margin-top:6px; overflow:hidden; }
+  .prog-fill { height:100%; border-radius:3px; background:var(--green); transition:width .4s; }
+
+  /* Obstacle grid */
+  .obs-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:4px; margin-top:6px; }
+  .obs-cell { background:var(--border); border-radius:4px; text-align:center; padding:6px 2px; font-size:11px; }
+  .obs-cell.warn   { background:#6e3300; color:var(--amber); }
+  .obs-cell.danger { background:#4d0f0f; color:var(--red);   }
+
+  /* Buttons */
+  .ctrl-row { display:flex; gap:6px; flex-wrap:wrap; }
+  .btn { font-family:inherit; font-size:10px; padding:5px 10px; border-radius:5px;
+    border:1px solid var(--border); background:var(--bg); color:var(--text);
+    cursor:pointer; transition:border-color .15s, background .15s; }
+  .btn:hover  { border-color:var(--blue); background:#1c2230; }
+  .btn.active { background:var(--blue); color:#000; border-color:var(--blue); }
+  .btn.danger-btn { border-color:var(--red); color:var(--red); }
+
+  /* Symmetry detail rows */
+  .sym-row { display:flex; justify-content:space-between; font-size:11px; margin-top:3px; }
+
+  /* Game score */
+  #score-display { font-size:28px; font-weight:700; color:var(--coin); line-height:1; }
+  #coins-remain  { font-size:11px; color:var(--muted); margin-top:3px; }
+
+  /* Alert banner */
+  #alert-banner { display:none; position:absolute; top:10px; left:50%; transform:translateX(-50%);
+    color:#fff; font-size:12px; font-weight:700; padding:6px 18px; border-radius:20px;
+    pointer-events:none; z-index:10; white-space:nowrap; }
+
+  /* LLM output */
+  .section-title { font-size:10px; color:var(--muted); text-transform:uppercase;
+    letter-spacing:.08em; padding-bottom:4px; border-bottom:1px solid var(--border); }
+  #llm-box { font-size:11px; color:var(--muted); min-height:60px; line-height:1.5; white-space:pre-wrap; }
+
+  /* Loading overlay */
+  #loading { position:absolute; inset:0; background:var(--bg); display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:10px; font-size:13px; color:var(--muted); z-index:20; }
+  .spinner { width:28px; height:28px; border:2px solid var(--border); border-top-color:var(--blue);
+    border-radius:50%; animation:spin .8s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- Top bar -->
+  <div id="topbar">
+    <div class="logo">DIGITAL<span>TWIN</span></div>
+    <div class="sep"></div>
+    <div class="status-dot" id="ros-dot"></div>
+    <div class="status-label" id="ros-label">connecting…</div>
+    <div class="sep"></div>
+    <div class="status-label">score:&nbsp;<span id="top-score" style="color:var(--coin);font-weight:700">0</span></div>
+    <div class="status-label" id="top-coins" style="margin-left:4px"></div>
+    <a class="nav-link" href="/">← Dashboard</a>
+  </div>
+
+  <!-- 3D viewport -->
+  <div id="canvas-wrap">
+    <canvas id="three-canvas"></canvas>
+    <div id="alert-banner"></div>
+    <div id="loading"><div class="spinner"></div><div>Loading 3D environment…</div></div>
+  </div>
+
+  <!-- Right sidebar -->
+  <div id="sidebar">
+
+    <div class="section-title">Live Metrics</div>
+
+    <div class="card">
+      <div class="card-label">Trunk lean</div>
+      <div class="card-value val-green" id="lean-val">—</div>
+      <div class="card-sub">normal &lt; 25°</div>
+      <div class="prog-bar"><div class="prog-fill" id="lean-bar"></div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Symmetry</div>
+      <div class="card-value val-green" id="sym-val">—</div>
+      <div class="card-sub">
+        <div class="sym-row"><span>Elbow</span>   <span id="sym-elbow">—</span></div>
+        <div class="sym-row"><span>Wrist</span>   <span id="sym-wrist">—</span></div>
+        <div class="sym-row"><span>Shoulder</span><span id="sym-shoulder">—</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Rollator speed</div>
+      <div class="card-value val-green" id="speed-val">—</div>
+      <div class="card-sub">m / s</div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Nearest obstacle</div>
+      <div class="card-value" id="obs-val">—</div>
+      <div class="obs-grid">
+        <div class="obs-cell" id="obs-left">L —</div>
+        <div class="obs-cell" id="obs-center">C —</div>
+        <div class="obs-cell" id="obs-right">R —</div>
+      </div>
+    </div>
+
+    <div class="section-title">Game</div>
+
+    <div class="card">
+      <div class="card-label">Score</div>
+      <div id="score-display">0</div>
+      <div id="coins-remain"></div>
+      <div class="prog-bar"><div class="prog-fill" id="game-prog" style="background:var(--coin)"></div></div>
+    </div>
+
+    <div class="ctrl-row">
+      <button class="btn active" id="btn-skeleton" onclick="toggleLayer('skeleton')">Skeleton</button>
+      <button class="btn active" id="btn-rollator" onclick="toggleLayer('rollator')">Rollator</button>
+      <button class="btn active" id="btn-env"      onclick="toggleLayer('env')">Env</button>
+      <button class="btn active" id="btn-depth"      onclick="toggleLayer('depth')">Depth</button>
+      <button class="btn active" id="btn-coins"    onclick="toggleLayer('coins')">Coins</button>
+    </div>
+    <div class="ctrl-row">
+      <button class="btn" onclick="resetCamera()">Reset cam</button>
+      <button class="btn" onclick="addCoin()">+ Coin</button>
+      <button class="btn danger-btn" onclick="resetGame()">Reset game</button>
+      <button class="btn" onclick="resetOdom()">📍 Reset pos</button>
+    </div>
+
+    <div class="section-title">Analysis</div>
+    <div class="ctrl-row">
+      <button class="btn" onclick="requestLLM(false)">Clinical</button>
+      <button class="btn" onclick="requestLLM(true)">Scene vision</button>
+    </div>
+    <div id="llm-box">Waiting for analysis…</div>
+
+  </div>
+</div><!-- /#app -->
+
+<!-- AFTER -->
+<script src="https://unpkg.com/three@0.128.0/build/three.min.js"></script>
+<script src="https://unpkg.com/three@0.128.0/examples/js/loaders/MTLLoader.js"></script>
+<script src="https://unpkg.com/three@0.128.0/examples/js/loaders/OBJLoader.js"></script>
+<script src="https://unpkg.com/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+<script src="/static/js/twin3d.js"></script>
+<script src="https://unpkg.com/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+</body>
+</html>

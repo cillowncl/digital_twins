@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>数字孪生监控 — 实时</title>
+  <link rel="stylesheet" href="/static/css/style.css"/>
+</head>
+<body>
+<header>
+  <span class="header-title">数字孪生监控</span>
+  <div class="header-badges">
+    <span class="badge badge-red" id="conn-badge">连接中…</span>
+    <span class="badge badge-red" id="rec-badge">实时模式</span>
+  </div>
+</header>
+
+<div class="main-grid">
+  <!-- Skeleton -->
+  <section class="card skeleton-card">
+    <div class="card-label">骨骼 + 推车实时视图</div>
+    <canvas id="skeleton-canvas"></canvas>
+  </section>
+
+  <!-- Metrics 2×2 -->
+  <div class="metrics-grid">
+    <div class="card metric-card">
+      <div class="metric-label">躯干前倾角</div>
+      <div class="metric-row">
+        <span class="metric-value" id="val-trunk">--</span>
+        <span class="metric-norm" id="norm-trunk">正常 &lt;25°</span>
+      </div>
+      <div class="sub-stat" id="sub-lean"></div>
+    </div>
+    <div class="card metric-card">
+      <div class="metric-label">推车速度</div>
+      <div class="metric-row">
+        <span class="metric-value" id="val-speed">--</span>
+        <span class="metric-norm" id="norm-speed">正常</span>
+      </div>
+    </div>
+    <div class="card metric-card">
+      <div class="metric-label">最近障碍距离</div>
+      <div class="metric-row">
+        <span class="metric-value" id="val-dist">--</span>
+        <span class="metric-warn" id="warn-dist"></span>
+      </div>
+    </div>
+    <div class="card metric-card">
+      <div class="metric-label">步态对称性</div>
+      <div class="metric-row">
+        <span class="metric-value" id="val-sym">--</span>
+        <span class="metric-norm" id="norm-sym">良好</span>
+      </div>
+      <div class="sub-stat" id="sub-asym"></div>
+    </div>
+  </div>
+</div>
+
+<!-- LLM Panel -->
+<section class="card llm-card">
+  <div class="llm-header">
+    <span>LLM 行为解读（事件触发 / 手动）</span>
+    <button id="btn-llm" class="llm-btn">生成分析</button>
+  </div>
+  <div class="llm-body" id="llm-output">
+    <div class="llm-placeholder">等待数据…障碍物过近时自动触发分析</div>
+  </div>
+</section>
+
+<!-- socket.io served by flask-socketio -->
+<!-- <script src="/socket.io/socket.io.js"></script> -->
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+<script src="/static/js/skeleton_live.js"></script>
+<script src="/static/js/dashboard_live.js"></script>
+</body>
+</html>

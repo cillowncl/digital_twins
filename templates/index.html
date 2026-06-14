@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>localhost:5000 — Human rollator interaction analysis</title>
+  <link rel="stylesheet" href="/static/css/style.css"/>
+</head>
+<body>
+
+<header>
+  <span class="header-title">Human rollator interaction analysis</span>
+  <div class="header-badges">
+    <span class="badge badge-green" id="conn-badge">live</span>
+    <span class="badge badge-red" id="rec-badge">recorded</span>
+  </div>
+</header>
+
+<div class="main-grid">
+
+  <!-- Skeleton + cart viewer -->
+  <section class="card skeleton-card">
+    <div class="card-label">Upper body pose changes</div>
+    <canvas id="skeleton-canvas"></canvas>
+    <div class="playback-bar">
+      <button id="btn-play" class="pb-btn">▶</button>
+      <button id="btn-pause" class="pb-btn">⏸</button>
+      <input type="range" id="frame-slider" min="0" value="0" class="pb-slider"/>
+      <span id="frame-label" class="pb-label">Frame 0</span>
+    </div>
+  </section>
+
+  <!-- Metrics grid -->
+  <div class="metrics-grid">
+
+    <div class="card metric-card">
+      <div class="metric-label">Leaning angle</div>
+      <div class="metric-row">
+        <span class="metric-value" id="val-trunk">--</span>
+        <span class="metric-norm" id="norm-trunk">normal &lt;25°</span>
+      </div>
+    </div>
+
+    <div class="card metric-card">
+      <div class="metric-label">Rollator speed</div>
+      <div class="metric-row">
+        <span class="metric-value" id="val-speed">--</span>
+        <span class="metric-norm" id="norm-speed">normal</span>
+      </div>
+    </div>
+
+    <div class="card metric-card">
+      <div class="metric-label">Nearest obstacle distance</div>
+      <div class="metric-row">
+        <span class="metric-value" id="val-dist">--</span>
+        <span class="metric-warn" id="warn-dist"></span>
+      </div>
+    </div>
+
+    <div class="card metric-card">
+      <div class="metric-label">Asymmetry</div>
+      <div class="metric-row">
+        <span class="metric-value" id="val-sym">--</span>
+        <span class="metric-norm" id="norm-sym">good</span>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- LLM Panel -->
+<section class="card llm-card">
+  <div class="llm-header">
+    <span>LLM analysis</span>
+    <button id="btn-llm" class="llm-btn">Generate analysis</button>
+  </div>
+  <div class="llm-body" id="llm-output">
+    <div class="llm-placeholder">llm analysis</div>
+  </div>
+</section>
+
+<script src="/static/js/skeleton.js"></script>
+<script src="/static/js/dashboard.js"></script>
+</body>
+</html>
